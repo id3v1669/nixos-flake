@@ -28,14 +28,23 @@
     gameCpus = "4-9";
     otherCpus = "0-3,10-19";
   };
-  hardware = {
-    enableAllFirmware = true;
-    uinput.enable = true;
-  };
-
   networking = {
     firewall.enable = false;
     enableIPv6 = false;
+    networkmanager.ensureProfiles.profiles.minipc-direct = {
+      connection = {
+        id = "minipc-direct";
+        type = "ethernet";
+        interface-name = "enp5s0";
+        autoconnect = true;
+        autoconnect-priority = 100;
+      };
+      ipv4 = {
+        method = "shared";
+        never-default = true;
+      };
+      ipv6.method = "disabled";
+    };
   };
   programs = {
     gamemode = {
@@ -127,25 +136,15 @@
     wlrctl
     wtype
     proton-vpn
-    claude-code
-    claude-desktop
-    codex
     #opencode
     graphify
   ];
-  nix.package = pkgs.nixVersions.latest;
   nix.settings = {
     auto-optimise-store = true;
     max-jobs = 2;
     cores = 5;
     keep-derivations = true;
     keep-outputs = true;
-    system-features = [
-      "nixos-test"
-      "benchmark"
-      "big-parallel"
-      "kvm"
-    ];
   };
   systemd.services.nix-daemon.serviceConfig.AllowedCPUs = "0-9";
   nixpkgs.overlays = let

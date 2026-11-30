@@ -41,7 +41,7 @@
     nano.enable = true;
     direnv = {
       enable = true;
-      loadInNixShell = false;
+      loadInNixShell = true;
       nix-direnv.enable = true;
     };
     gnupg.agent = {

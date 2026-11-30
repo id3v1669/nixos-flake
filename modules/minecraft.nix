@@ -5,8 +5,8 @@
   inputs,
   ...
 }: {
-  imports = [ inputs.nix-minecraft.nixosModules.minecraft-servers ];
-  nixpkgs.overlays = [ inputs.nix-minecraft.overlay ];
+  imports = [inputs.nix-minecraft.nixosModules.minecraft-servers];
+  nixpkgs.overlays = [inputs.nix-minecraft.overlay];
   users.users.${uservars.name}.extraGroups = ["minecraft"];
 
   services.minecraft-servers = {

@@ -7,22 +7,26 @@
   lib,
   inputs,
   ...
-}: {
+}: let
+  swhkdpPkgs = inputs.swhkdp.packages.${pkgs.stdenv.hostPlatform.system};
+  kwin = name: "qdbus org.kde.kglobalaccel /component/kwin invokeShortcut \\\"${name}\\\"";
+in {
   imports = [
     inputs.swhkdp.nixosModules.default
   ];
-  environment.systemPackages = [
-    inputs.swhkdp.packages.${pkgs.stdenv.hostPlatform.system}.swhkdp-macro
-  ];
+  environment.systemPackages =
+    [swhkdpPkgs.swhkdp-macro]
+    ++ lib.optionals (envir == "KDE") [pkgs.kdePackages.qttools]; # qdbus for kwin
   services.swhkdp = {
     enable = true;
-    package = inputs.swhkdp.packages.${pkgs.stdenv.hostPlatform.system}.swhkdp-macro;
+    package = swhkdpPkgs.swhkdp-macro;
     username = uservars.name;
     ignore = [
       "Sony Interactive Entertainment DualSense Wireless Controller"
       "Sony Interactive Entertainment DualSense Wireless Controller Motion Sensors"
       "Sony Interactive Entertainment DualSense Wireless Controller Touchpad"
       "Apple Inc. Magic Trackpad"
+      "mouce-library-fake-mouse"
     ];
     settings = let
       killactive =
@@ -32,6 +36,8 @@
         then "swaymsg kill"
         else if envir == "mango"
         then "mmsg dispatch killclient"
+        else if envir == "KDE"
+        then kwin "Window Close"
         else "";
       togglesplit =
         if envir == "Hyprland"
@@ -60,6 +66,8 @@
         then "swaymsg workspace next"
         else if envir == "mango"
         then "mmsg dispatch viewtoright"
+        else if envir == "KDE"
+        then kwin "Switch to Next Desktop"
         else "";
       prevworkspace =
         if envir == "Hyprland"
@@ -68,6 +76,8 @@
         then "swaymsg workspace prev"
         else if envir == "mango"
         then "mmsg dispatch viewtoleft"
+        else if envir == "KDE"
+        then kwin "Switch to Previous Desktop"
         else "";
       movenextworkspace =
         if envir == "Hyprland"
@@ -76,6 +86,8 @@
         then "swaymsg move container to workspace next"
         else if envir == "mango"
         then "mmsg dispatch tagtoright"
+        else if envir == "KDE"
+        then kwin "Window to Next Desktop"
         else "";
       moveprevworkspace =
         if envir == "Hyprland"
@@ -84,6 +96,8 @@
         then "swaymsg move container to workspace prev"
         else if envir == "mango"
         then "mmsg dispatch tagtoleft"
+        else if envir == "KDE"
+        then kwin "Window to Previous Desktop"
         else "";
       fullscreen =
         if envir == "Hyprland"
@@ -92,6 +106,8 @@
         then "swaymsg fullscreen toggle"
         else if envir == "mango"
         then "mmsg dispatch togglefullscreen"
+        else if envir == "KDE"
+        then kwin "Window Fullscreen"
         else "";
       maximize =
         if envir == "Hyprland"
@@ -100,6 +116,8 @@
         then "swaymsg fullscreen toggle"
         else if envir == "mango"
         then "mmsg dispatch togglemaximizescreen"
+        else if envir == "KDE"
+        then kwin "Window Maximize"
         else "";
       nextactivewindow =
         if envir == "Hyprland"
@@ -108,6 +126,8 @@
         then "swaymsg focus next"
         else if envir == "mango"
         then "mmsg dispatch focusstack,next"
+        else if envir == "KDE"
+        then kwin "Walk Through Windows"
         else "";
       movetoworkspace =
         if envir == "Hyprland"
@@ -116,6 +136,8 @@
         then "swaymsg move container to workspace {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}"
         else if envir == "mango"
         then "mmsg dispatch tag,{1, 2, 3, 4, 5, 6, 7, 8, 9}"
+        else if envir == "KDE"
+        then kwin "Window to Desktop {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}"
         else "";
       workspace =
         if envir == "Hyprland"
@@ -124,6 +146,8 @@
         then "swaymsg workspace {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}"
         else if envir == "mango"
         then "mmsg dispatch view,{1, 2, 3, 4, 5, 6, 7, 8, 9}"
+        else if envir == "KDE"
+        then kwin "Switch to Desktop {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}"
         else "";
       movefocus =
         if envir == "Hyprland"
@@ -132,6 +156,8 @@
         then "swaymsg focus {right, left, down, up}"
         else if envir == "mango"
         then "mmsg dispatch focusdir,{right, left, down, up}"
+        else if envir == "KDE"
+        then kwin "Switch Window {Right, Left, Down, Up}"
         else "";
       exit =
         if envir == "Hyprland"
@@ -152,6 +178,8 @@
       lockscreen =
         if envir == "Hyprland" || envir == "sway" || envir == "mango"
         then "coldlock"
+        else if envir == "KDE"
+        then "loginctl lock-session"
         else "";
       wsdigits =
         if envir == "mango"

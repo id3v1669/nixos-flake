@@ -19,7 +19,7 @@
       ./enviroment/systemd
       ./sops.nix
     ]
-    ++ lib.lists.optionals (envir != "none") [
+    ++ lib.lists.optionals (envir != "none" && desk != "builder") [
       ./scripts
       ./enviroment/qt
       ./enviroment/dconf

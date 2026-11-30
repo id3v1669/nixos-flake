@@ -1,7 +1,19 @@
 keys:
   - &system age1tn3wry8jhufnu5gzmq4t899qvwapey8he3s99paxr3y4gl25qvpqal8un6
   - &master age1lmxjht53gluwujnl02j7z9zzwnqvjuxuxnl3umuhgt0rjpu58a7se0uhhe
+  - &toptonf12 age1ktrvjlvw5jm45va7s35a7ffknrnknplt32ysvc527mvewqu7s9fqd0nere
+  - &nuc10ch age105atg3d3jya66ksftvthpgxm0zqk3q78r3qfh73gkzs6hesmva5stxwkyn
 creation_rules:
+  - path_regex: secrets/toptonf12/.*\.enc\.yaml$
+    key_groups:
+      - age:
+          - *toptonf12
+          - *master
+  - path_regex: secrets/nuc10ch/.*\.enc\.yaml$
+    key_groups:
+      - age:
+          - *nuc10ch
+          - *master
   - path_regex: secrets/system/.*\.enc\.yaml$
     age: *system
   - path_regex: secrets/user/.*\.enc\.yaml$

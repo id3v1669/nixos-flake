@@ -1,9 +1,13 @@
 {
   config,
+  lib,
   pkgs,
   uservars,
+  desk,
   ...
-}: {
+}: let
+  builder = desk == "builder";
+in {
   services = {
     pipewire = {
       enable = true;
@@ -13,15 +17,6 @@
       pulse.enable = true;
       wireplumber = {
         enable = true;
-        configPackages = [
-          (pkgs.runCommand "wireplumber-bose-a2dp-only" {} ''
-            scriptDir="$out/share/wireplumber/scripts/monitors/bluez"
-            mkdir -p "$scriptDir"
-            cat ${./wireplumber/bose-a2dp-only.lua} \
-              ${config.services.pipewire.wireplumber.package}/share/wireplumber/scripts/monitors/bluez/enumerate-device.lua \
-              > "$scriptDir/enumerate-device.lua"
-          '')
-        ];
         extraConfig = {
           "monitor.bluez.properties" = {
             "bluez5.enable-sbc-xq" = true;
@@ -49,7 +44,7 @@
         ];
       };
     };
-    mpd = {
+    mpd = lib.mkIf (!builder) {
       enable = true;
       openFirewall = true;
       settings = {
@@ -64,6 +59,8 @@
       };
     };
   };
-  systemd.services.mpd.serviceConfig.SupplementaryGroups = ["pipewire"];
+  systemd.services.mpd = lib.mkIf (!builder) {
+    serviceConfig.SupplementaryGroups = ["pipewire"];
+  };
   users.users.${uservars.name}.extraGroups = ["pipewire"];
 }

@@ -17,6 +17,7 @@
     ./../../modules/dufs.nix
     ./../../modules/minecraft.nix
     ./../../modules/virtualisation.nix
+    ./relay.nix
     ./../../modules/fonts.nix
     ./../../modules/security.nix
   ];

@@ -2,6 +2,7 @@
   pkgs,
   stable,
   uservars,
+  desk,
   ...
 }: {
   programs.firefox = {
@@ -88,6 +89,8 @@
         "browser.sidebar.enable" = false;
         "general.smoothScroll" = true;
         "general.useragent.locale" = "en-AU";
+        # date/time formats from the OS locale (LC_TIME en_GB: 24-hour)
+        "intl.regional_prefs.use_os_locales" = true;
         "media.ffmpeg.enabled" = true;
         "media.ffmpeg.vaapi.enabled" = true;
         "media.ffmpeg.encoder.enabled" = true;

@@ -65,6 +65,8 @@
       enable = true;
       associations = {
         added = {
+          #directories
+          "inode/directory" = "com.owlm.EarthFiles.desktop";
           #images
           "image/png" = "org.gnome.eog.desktop";
           "image/jpeg" = "org.gnome.eog.desktop";
@@ -129,6 +131,8 @@
         };
       };
       defaultApplications = {
+        #directories
+        "inode/directory" = "com.owlm.EarthFiles.desktop";
         #images
         "image/png" = "org.gnome.eog.desktop";
         "image/jpeg" = "org.gnome.eog.desktop";
@@ -155,54 +159,21 @@
         "application/x-extension-xhtml" = "firefox.desktop";
         "application/x-extension-xht" = "firefox.desktop";
         "application/pdf" = "chromium-browser.desktop";
-        "application/arj" = "org.gnome.FileRoller.desktop";
-        "application/gzip" = "org.gnome.FileRoller.desktop";
-        "application/vnd.debian.binary-package" = "org.gnome.FileRoller.desktop";
-        "application/vnd.efi.iso" = "org.gnome.FileRoller.desktop";
-        "application/vnd.ms-cab-compressed" = "org.gnome.FileRoller.desktop";
-        "application/vnd.rar" = "org.gnome.FileRoller.desktop";
-        "application/x-7z-compressed" = "org.gnome.FileRoller.desktop";
-        "application/x-archive" = "org.gnome.FileRoller.desktop";
-        "application/x-arj" = "org.gnome.FileRoller.desktop";
-        "application/x-bcpio" = "org.gnome.FileRoller.desktop";
-        "application/x-bzip-compressed-tar" = "org.gnome.FileRoller.desktop";
-        "application/x-bzip" = "org.gnome.FileRoller.desktop";
-        "application/x-bzip2-compressed-tar" = "org.gnome.FileRoller.desktop";
-        "application/x-bzip2" = "org.gnome.FileRoller.desktop";
-        "application/x-cd-image" = "org.gnome.FileRoller.desktop";
-        "application/x-compress" = "org.gnome.FileRoller.desktop";
-        "application/x-compressed-tar" = "org.gnome.FileRoller.desktop";
-        "application/x-cpio-compressed" = "org.gnome.FileRoller.desktop";
-        "application/x-cpio" = "org.gnome.FileRoller.desktop";
-        "application/x-deb" = "org.gnome.FileRoller.desktop";
-        "application/x-iso9660-appimage" = "org.gnome.FileRoller.desktop";
-        "application/x-java-archive" = "org.gnome.FileRoller.desktop";
-        "application/x-lha" = "org.gnome.FileRoller.desktop";
-        "application/x-lrzip-compressed-tar" = "org.gnome.FileRoller.desktop";
-        "application/x-lrzip" = "org.gnome.FileRoller.desktop";
-        "application/x-lz4-compressed-tar" = "org.gnome.FileRoller.desktop";
-        "application/x-lz4" = "org.gnome.FileRoller.desktop";
-        "application/x-lzip-compressed-tar" = "org.gnome.FileRoller.desktop";
-        "application/x-lzip" = "org.gnome.FileRoller.desktop";
-        "application/x-lzma-compressed-tar" = "org.gnome.FileRoller.desktop";
-        "application/x-lzma" = "org.gnome.FileRoller.desktop";
-        "application/x-lzop" = "org.gnome.FileRoller.desktop";
-        "application/x-rar" = "org.gnome.FileRoller.desktop";
-        "application/x-rpm" = "org.gnome.FileRoller.desktop";
-        "application/x-source-rpm" = "org.gnome.FileRoller.desktop";
-        "application/x-stuffit" = "org.gnome.FileRoller.desktop";
-        "application/x-sv4cpio" = "org.gnome.FileRoller.desktop";
-        "application/x-sv4crc" = "org.gnome.FileRoller.desktop";
-        "application/x-tar" = "org.gnome.FileRoller.desktop";
-        "application/x-tarz" = "org.gnome.FileRoller.desktop";
-        "application/x-tzo" = "org.gnome.FileRoller.desktop";
-        "application/x-xar" = "org.gnome.FileRoller.desktop";
-        "application/x-xz-compressed-tar" = "org.gnome.FileRoller.desktop";
-        "application/x-xz" = "org.gnome.FileRoller.desktop";
-        "application/x-zstd-compressed-tar" = "org.gnome.FileRoller.desktop";
-        "application/zip" = "org.gnome.FileRoller.desktop";
-        "application/zlib" = "org.gnome.FileRoller.desktop";
-        "application/zstd" = "org.gnome.FileRoller.desktop";
+        "application/gzip" = "com.owlm.EarthFiles.desktop";
+        "application/x-7z-compressed" = "com.owlm.EarthFiles.desktop";
+        "application/x-bzip-compressed-tar" = "com.owlm.EarthFiles.desktop";
+        "application/x-bzip" = "com.owlm.EarthFiles.desktop";
+        "application/x-bzip2-compressed-tar" = "com.owlm.EarthFiles.desktop";
+        "application/x-bzip2" = "com.owlm.EarthFiles.desktop";
+        "application/x-compressed-tar" = "com.owlm.EarthFiles.desktop";
+        "application/x-lzma-compressed-tar" = "com.owlm.EarthFiles.desktop";
+        "application/x-lzma" = "com.owlm.EarthFiles.desktop";
+        "application/x-tar" = "com.owlm.EarthFiles.desktop";
+        "application/x-xz-compressed-tar" = "com.owlm.EarthFiles.desktop";
+        "application/x-xz" = "com.owlm.EarthFiles.desktop";
+        "application/x-zstd-compressed-tar" = "com.owlm.EarthFiles.desktop";
+        "application/zip" = "com.owlm.EarthFiles.desktop";
+        "application/zstd" = "com.owlm.EarthFiles.desktop";
         #video
         "video/mp4" = "vlc.desktop";
         "video/mov" = "vlc.desktop";

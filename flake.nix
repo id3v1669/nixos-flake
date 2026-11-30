@@ -84,7 +84,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     swhkdp = {
-      url = "github:id3v1669/swhkdp";
+      #url = "github:id3v1669/swhkdp";
+      url = "git+file:///home/user/myrepos/swhkdp";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     ox = {
@@ -123,32 +124,64 @@
   in {
     formatter.x86_64-linux = inputs.nixpkgs.legacyPackages.x86_64-linux.alejandra;
     nixosConfigurations = {
-      nuc10chsrv = mkSystem {
+      nuc10ch = mkSystem {
         hostname = "nuc10ch";
-        envir = "none";
-        desk = "server";
+        envir = "KDE";
+        desk = "builder";
         bootloader = {
           type = "systemd";
           timeout = 7;
         };
         cpuvar = {
           type = "intel";
-          hasIntegrated = false;
+          hasIntegrated = true;
+          integratedBroken = false;
         };
         gpuvar = {
           type = "none";
           tech = "none";
         };
         uservars = {
-          name = "nuc10chsrvuser";
-          description = "Nuc10chSrv";
-          domain = "id3v1669.com";
+          name = "user";
+          description = "id3v1669";
           owner = "id3v1669";
+          domain = "id3v1669.com";
         };
         deflocale = {
-          kblayout = "au";
-          kbvariant = "";
-          kboption = "";
+          kblayout = "us,ru";
+          kbvariant = ",";
+          kboption = "grp:win_space_toggle";
+          timezone = "Asia/Almaty";
+          locale = "en_AU.UTF-8";
+        };
+      };
+      toptonf12 = mkSystem {
+        hostname = "toptonf12";
+        envir = "KDE";
+        desk = "builder";
+        bootloader = {
+          type = "systemd";
+          timeout = 7;
+        };
+        cpuvar = {
+          type = "intel";
+          hasIntegrated = true;
+          integratedBroken = false;
+        };
+        gpuvar = {
+          type = "none";
+          tech = "none";
+        };
+        uservars = {
+          name = "user";
+          description = "id3v1669";
+          owner = "id3v1669";
+          domain = "id3v1669.com";
+        };
+        deflocale = {
+          kblayout = "us,ru";
+          kbvariant = ",";
+          kboption = "grp:win_space_toggle";
           timezone = "Asia/Almaty";
           locale = "en_AU.UTF-8";
         };

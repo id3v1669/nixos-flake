@@ -79,7 +79,7 @@ in {
     scanner.enable = x;
     updater.enable = x;
   };
-  users.users.${uservars.name}.extraGroups = lib.lists.optionals (!srv) [
+  users.users.${uservars.name}.extraGroups = lib.lists.optionals (!srv || desk == "builder") [
     "wireshark"
   ];
 }

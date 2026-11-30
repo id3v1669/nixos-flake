@@ -10,24 +10,26 @@
       ./git
       ./ssh
     ]
-    ++ lib.lists.optionals (desk == "desktop" || desk == "laptop") [
-      ./aplin
+    ++ lib.lists.optionals (desk == "desktop" || desk == "laptop" || desk == "builder") [
       ./claude-code
       ./vscodium
       ./firefox
       ./other
-      ./discord
-      ./telegram
       ./kitty
+      ./chromium
+      ./wezterm
+      ./minipcs
+    ]
+    ++ lib.lists.optionals (desk == "desktop") [
+    ]
+    ++ lib.lists.optionals (desk == "desktop" || desk == "laptop") [
+      ./spicetify
       ./joplin
       ./obs
       ./satty
-      ./chromium
-      ./spicetify
-      ./wezterm
-      ./mangohud
       ./wayshot
-    ]
-    ++ lib.lists.optionals (desk == "desktop") [
+      ./discord
+      ./telegram
+      ./aplin
     ];
 }

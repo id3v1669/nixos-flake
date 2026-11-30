@@ -1,128 +1,33 @@
-{
-  uservars,
-  config,
-  pkgs,
-  stable,
-  inputs,
-  lib,
-  ...
-}: {
+{...}: {
   imports = [
     ./hardware-configuration.nix
     ./../configuration.nix
     ./../pcsconf.nix
-    ./../../modules/virtualisation.nix
-    ./../../modules/fonts.nix
-    ./../../modules/sound.nix
+    ./../builderconf.nix
     ./../../modules/gpu.nix
+    ./../../modules/greeters/sddm.nix
+    ./../../modules/auto-update.nix
+    ./../../modules/bluetooth.nix
+    ./../../modules/fonts.nix
+    ./../../modules/relay-client.nix
+    ./../../modules/rustdesk.nix
     ./../../modules/security.nix
+    ./../../modules/sound.nix
     ./../../modules/sudo.nix
     ./../../modules/swhkdp.nix
-    ./../../modules/bluetooth.nix
-    ./../../modules/greeters/sddm.nix
+    ./../../modules/virtualisation.nix
   ];
-  hardware = {
-    enableAllFirmware = true;
-    uinput.enable = true;
-    amdgpu.opencl.enable = true;
-  };
 
-  networking = {
-    firewall.enable = false;
-    enableIPv6 = false;
-  };
-  programs = {
-    gamemode = {
-      enable = true;
-      settings = {
-        general = {
-          reaper_freq = 5;
-          desiredgov = "performance";
-          softrealtime = "auto";
-          ioprio = 0;
-        };
-        cpu = {
-          park_cores = "yes";
-          pin_cores = "yes";
-        };
-        custom = {
-          start = "${pkgs.libnotify}/bin/notify-send 'GameMode started'";
-          end = "${pkgs.libnotify}/bin/notify-send 'GameMode ended'";
-          script_timeout = 10;
-        };
-      };
+  relayClient.wgAddress = "10.100.0.4";
+
+  hardware.amdgpu.opencl.enable = true;
+  services.xserver.videoDrivers = ["amdgpu" "radeon"];
+
+  hardware.display = {
+    edid.modelines."virt1080p" = "173.00 1920 2048 2248 2576 1080 1083 1088 1120 -hsync +vsync";
+    outputs."HDMI-A-2" = {
+      edid = "virt1080p.bin";
+      mode = "e";
     };
   };
-  users.users.${uservars.name}.extraGroups = [
-    "gamemode"
-    "wheel"
-    "networkmanager"
-    "rustdesk"
-    "input"
-    "disk"
-    "i2c"
-    "veracrypt"
-    "usbmux"
-  ];
-  services.ddccontrol.enable = true;
-
-  systemd.services.surrealdb.serviceConfig.ProcSubset = lib.mkForce "all";
-  systemd.services.surrealdb.environment.SURREAL_BUCKET_FOLDER_ALLOWLIST = "/var/lib/surrealdb/buckets";
-  systemd.services.surrealdb.serviceConfig.StateDirectory = [
-    "surrealdb"
-    "surrealdb/buckets"
-  ];
-  services.surrealdb = {
-    enable = true;
-    package = pkgs.surrealdbx;
-    dbPath = "surrealkv:///var/lib/surrealdb";
-    port = 8000;
-    extraFlags = ["--allow-all" "--user" "root" "--pass" "root" "--allow-experimental" "files"];
-  };
-  environment.systemPackages = with pkgs; [
-    obsidian
-    apfs-fuse
-    fuse
-    android-tools
-    surrealistx
-    wlrctl
-    wtype
-    ryzenadj
-    proton-vpn
-    claude-code
-    opencode
-    graphify
-  ];
-  nix.package = pkgs.nixVersions.latest;
-  nix.settings = {
-    auto-optimise-store = true;
-    max-jobs = 1;
-    cores = 3;
-    keep-derivations = true;
-    keep-outputs = true;
-    system-features = [
-      "nixos-test"
-      "benchmark"
-      "big-parallel"
-      "kvm"
-    ];
-  };
-  systemd.services.nix-daemon.serviceConfig.AllowedCPUs = "0-3";
-  nixpkgs.overlays = let
-    cFlags = ["-O3" "-pipe" "-march=znver3" "-mtune=znver3"];
-
-    optimizeC = pkg:
-      pkg.overrideAttrs (old: {
-        env =
-          (old.env or {})
-          // {
-            NIX_CFLAGS_COMPILE = (old.env.NIX_CFLAGS_COMPILE or "") + " " + toString cFlags;
-          };
-      });
-  in [
-    (final: prev: {
-      #hyprland = optimizeC prev.hyprland;
-      #mesa = optimizeC prev.mesa;
-    })
-  ];
 }

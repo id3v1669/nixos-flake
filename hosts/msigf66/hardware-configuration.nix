@@ -40,6 +40,8 @@
       "kernel.split_lock_mitigate" = 0;
       "net.ipv4.tcp_fin_timeout" = 5;
       "kernel.sched_cfs_bandwidth_slice_us" = 3000;
+      # zram: no readahead clustering (random access is cheap)
+      "vm.page-cluster" = 0;
     };
     extraModulePackages = with config.boot.kernelPackages; [
       v4l2loopback
@@ -64,7 +66,21 @@
     fsType = "vfat";
   };
 
-  swapDevices = [];
+  # Safety net when RAM runs out: zram first (fast, compressed), then a
+  # 128 GiB swapfile on the LUKS root as overflow.
+  zramSwap = {
+    enable = true;
+    algorithm = "zstd";
+    memoryPercent = 25; # ~16 GiB uncompressed, ~4-6 GiB actual RAM when full
+    priority = 100;
+  };
+  swapDevices = [
+    {
+      device = "/var/lib/swapfile";
+      size = 128 * 1024; # MiB
+      priority = 10;
+    }
+  ];
 
   nixpkgs.hostPlatform = lib.mkDefault "${system}";
 }

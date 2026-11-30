@@ -5,13 +5,24 @@
   pkgs,
   cpuvar,
   envir,
+  desk,
   ...
 }: let
   inherit (lib) getExe getExe' mkDefault optionalAttrs;
+  # desktop/laptop-only parts (gaming, Hyprland session helpers, ...); the
+  # builder mini PCs (desk = "builder", hosts/builderconf.nix) share the rest
+  pc = desk != "builder";
 in {
   imports = [
     inputs.earth-files.nixosModules.default
   ];
+  # English/AU everywhere (i18n.defaultLocale = deflocale.locale), except:
+  # 24-hour time (en_AU is 12-hour in Qt/KDE and Firefox, which use CLDR, not
+  # glibc) and tenge for money. NixOS adds these to supportedLocales itself.
+  i18n.extraLocaleSettings = {
+    LC_TIME = "en_GB.UTF-8";
+    LC_MONETARY = "kk_KZ.UTF-8";
+  };
   boot = {
     plymouth.enable = true;
     kernelParams = [
@@ -27,31 +38,40 @@ in {
     ];
   };
   security = {
-    polkit.enable = true;
+    polkit = {
+      enable = true;
+      enablePkexecWrapper = true;
+    };
     rtkit.enable = true;
     chromiumSuidSandbox.enable = true;
   };
-  programs = {
-    coldlock.enable = true;
-    earth-files = {
-      enable = true;
-      portal.enable = true;
+  programs =
+    {
+      traceroute.enable = true; # traceroute
+      xwayland.enable = true; # xwayland for x11 apps
+      # the only file manager and file picker (portal), on every PC
+      earth-files = {
+        enable = true;
+        portal.enable = true;
+      };
+    }
+    // optionalAttrs pc {
+      coldlock.enable = true;
+      steam = {
+        enable = true;
+        protontricks.enable = true;
+        extest.enable = true;
+      };
+      gpu-screen-recorder.enable = true; # gpu screen recorder
+      nm-applet.enable = true;
     };
-    steam = {
-      enable = true;
-      protontricks.enable = true;
-      extest.enable = true;
-    };
-    gpu-screen-recorder.enable = true; # gpu screen recorder
-    traceroute.enable = true; # traceroute
-    xwayland.enable = true; # xwayland for x11 apps
-    nm-applet.enable = true;
-  };
   hardware = {
+    enableAllFirmware = true;
+    uinput.enable = true;
     cpu.${cpuvar.type}.updateMicrocode = mkDefault config.hardware.enableRedistributableFirmware;
     i2c.enable = true; # i2c devices support
   };
-  xdg.portal = {
+  xdg.portal = lib.mkIf pc {
     extraPortals = with pkgs; [
       xdg-desktop-portal-gtk
     ];
@@ -61,7 +81,7 @@ in {
       };
       Hyprland = {
         default = ["hyprland" "gtk"];
-        "org.freedesktop.impl.portal.FileChooser" = ["gtk"];
+        "org.freedesktop.impl.portal.FileChooser" = ["earthfiles"];
         "org.freedesktop.impl.portal.Settings" = ["gtk"];
         "org.freedesktop.impl.portal.Notification" = ["gtk"];
         "org.freedesktop.impl.portal.Inhibit" = ["gtk"];
@@ -70,27 +90,25 @@ in {
     };
   };
 
-  services = {
-    scx-loader.config.default_sched = lib.mkForce null;
-    fstrim.enable = true; # trim for SSDs
-    udev = {
-      enable = true; # udev for hardware
-      packages = [pkgs.game-devices-udev-rules];
+  services =
+    {
+      fstrim.enable = true; # trim for SSDs
+      udev = {
+        enable = true; # udev for hardware
+        packages = lib.optionals pc [pkgs.game-devices-udev-rules];
+      };
+
+      printing.enable = true; # needed for printing and pdf export
+      gvfs.enable = true; # Mount, trash, etc
+      libinput.enable = true;
+    }
+    // optionalAttrs pc {
+      scx-loader.config.default_sched = lib.mkForce null;
+      gnome.sushi.enable = true; # file preview
     };
-
-    gnome.sushi.enable = true; # file preview
-
-    printing.enable = true; # needed for printing and pdf export
-    gvfs.enable = true; # Mount, trash, etc
-    libinput.enable = true;
-  };
   environment = {
     variables.NIXOS_OZONE_WL = "1";
-    etc."hypr/monitor-init.conf".text = mkDefault '''';
-    etc."systemd/user/run-.scope.d/50-low-priority.conf".text = ''
-      [Scope]
-      CPUWeight=idle
-    '';
+    etc."hypr/monitor-init.conf" = lib.mkIf pc {text = mkDefault '''';};
     systemPackages = with pkgs; [
       bash
       ntfs3g
@@ -106,12 +124,20 @@ in {
       mesa
 
       libva-utils # vaapi test
+
+      claude-code
+      claude-desktop
+      codex
     ];
   };
-  nix = {
-    daemonCPUSchedPolicy = "idle";
-    daemonIOSchedClass = "idle";
-  };
+  nix =
+    {
+      package = pkgs.nixVersions.latest;
+    }
+    // optionalAttrs pc {
+      daemonCPUSchedPolicy = "idle";
+      daemonIOSchedClass = "idle";
+    };
   systemd = {
     settings.Manager = {
       DefaultTimeoutStopSec = "10s";
@@ -119,10 +145,17 @@ in {
     tmpfiles.rules = [
       "d /etc/backgrounds 0755 user users - -"
     ];
-    user = {
+    user = lib.mkIf pc {
       slices.work = {
         description = "Low-priority work";
         sliceConfig.CPUWeight = "idle";
+      };
+      units."run-.scope" = {
+        overrideStrategy = "asDropin";
+        text = ''
+          [Scope]
+          CPUWeight=idle
+        '';
       };
       services = {
         polkit-gnome-authentication-agent-1 = {

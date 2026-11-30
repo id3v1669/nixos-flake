@@ -18,6 +18,7 @@ with allSpecialArgs; {
     (import ./../overlays/uutils)
     (import ./../overlays/claude-desktop)
     (import ./../overlays/codex.nix {inherit inputs;})
+    (import ./../overlays/rustdesk-drm.nix)
     (import ./../overlays/surreal.nix)
     (import ./../overlays/xdg-desktop-portal-luminous.nix)
     (import ./../overlays/temp.nix {inherit inputs system;})

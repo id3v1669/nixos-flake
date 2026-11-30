@@ -1,72 +1,94 @@
-{config, ...}: {
-  sops.secrets = {
-    srvcon300_ip = {};
-    k3vpn_ip = {};
+{
+  config,
+  lib,
+  desk,
+  ...
+}: let
+  builder = desk == "builder";
+in {
+  sops = lib.mkIf (!builder) {
+    secrets = {
+      srvcon300_ip = {};
+      k3vpn_ip = {};
+    };
+
+    templates."ssh-hosts".content = ''
+      Host srvcon300
+        HostName ${config.sops.placeholder.srvcon300_ip}
+
+      Host k3vpn
+        HostName ${config.sops.placeholder.k3vpn_ip}
+    '';
   };
-
-  sops.templates."ssh-hosts".content = ''
-    Host srvcon300
-      HostName ${config.sops.placeholder.srvcon300_ip}
-
-    Host k3vpn
-      HostName ${config.sops.placeholder.k3vpn_ip}
-  '';
 
   programs.ssh = {
     enable = true;
-    includes = [config.sops.templates."ssh-hosts".path];
+    includes = lib.mkIf (!builder) [config.sops.templates."ssh-hosts".path];
     enableDefaultConfig = false;
-    settings = {
-      "*" = {
-        ForwardAgent = false;
-        AddKeysToAgent = "no";
-        Compression = false;
-        ServerAliveInterval = 0;
-        ServerAliveCountMax = 3;
-        HashKnownHosts = false;
-        UserKnownHostsFile = "~/.ssh/known_hosts";
-        ControlMaster = "no";
-        ControlPath = "~/.ssh/master-%r@%n:%p";
-        ControlPersist = "no";
-      };
-      srvcon300 = {
-        User = "srvcon300user";
-        Port = 26713;
-        IdentityFile = "~/.ssh/master";
-        IdentitiesOnly = true;
-      };
-      nuc = {
-        # direct LAN; name resolved by the router's DHCP DNS (IP is dynamic)
-        HostName = "nuc10ch";
-        User = "user";
-        IdentityFile = "~/.ssh/master";
-      };
-      github-bot = {
-        HostName = "github.com";
-        IdentityFile = "~/.ssh/id_rsa_git_read_bot";
-      };
-      github-ai = {
-        HostName = "github.com";
-        IdentityFile = "~/.ssh/id_rsa_git_read_ai_proxy";
-      };
-      k3vpn = {
-        User = "srvconauuser";
-        Port = 1432;
-        IdentityFile = "~/.ssh/id_rsa_k3_team";
-      };
-      dbr-pi = {
-        HostName = "10.110.0.2";
-        User = "user";
-        ProxyJump = "k3vpn";
-        IdentityFile = "~/Documents/dbr/pi/id_ed25519_dbr_pi";
-        IdentitiesOnly = true;
-      };
-      "github.com" = {
-        User = "git";
-        IdentityFile = "~/.ssh/master";
-        IdentitiesOnly = true;
-        AddKeysToAgent = "yes";
-      };
-    };
+    settings = lib.mkMerge [
+      {
+        "*" = {
+          ForwardAgent = false;
+          AddKeysToAgent = "no";
+          Compression = false;
+          ServerAliveInterval = 0;
+          ServerAliveCountMax = 3;
+          HashKnownHosts = false;
+          UserKnownHostsFile = "~/.ssh/known_hosts";
+          ControlMaster = "no";
+          ControlPath = "~/.ssh/master-%r@%n:%p";
+          ControlPersist = "no";
+        };
+      }
+      (lib.mkIf (!builder) {
+        srvcon300 = {
+          User = "srvcon300user";
+          Port = 26713;
+          IdentityFile = "~/.ssh/master";
+          IdentitiesOnly = true;
+        };
+        github-bot = {
+          HostName = "github.com";
+          IdentityFile = "~/.ssh/id_rsa_git_read_bot";
+        };
+        github-ai = {
+          HostName = "github.com";
+          IdentityFile = "~/.ssh/id_rsa_git_read_ai_proxy";
+        };
+        k3vpn = {
+          User = "srvconauuser";
+          Port = 1432;
+          IdentityFile = "~/.ssh/id_rsa_k3_team";
+        };
+        dbr-pi = {
+          HostName = "10.110.0.2";
+          User = "user";
+          ProxyJump = "k3vpn";
+          IdentityFile = "~/Documents/dbr/pi/id_ed25519_dbr_pi";
+          IdentitiesOnly = true;
+        };
+        "github.com" = {
+          User = "git";
+          IdentityFile = "~/.ssh/master";
+          IdentitiesOnly = true;
+          AddKeysToAgent = "yes";
+        };
+      })
+      (lib.mkIf builder {
+        srvcon300 = {
+          HostName = "10.100.0.1";
+          User = "srvcon300user";
+          Port = 26713;
+          IdentityFile = "~/.ssh/nuc-github";
+        };
+        "github.com" = {
+          HostName = "ssh.github.com";
+          Port = 443;
+          User = "git";
+          IdentityFile = "~/.ssh/nuc-github";
+          IdentitiesOnly = true;
+        };
+      })
+    ];
   };
 }
