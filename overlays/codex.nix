@@ -1,14 +1,34 @@
-{inputs, ...}: final: prev: {
+{inputs, ...}: final: prev: let
+  sourceVersion = (builtins.fromTOML (builtins.readFile "${inputs.codex-src}/codex-rs/Cargo.toml")).workspace.package.version;
+  # Main uses 0.0.0, but model discovery sends the compiled Cargo version.
+  # Use nixpkgs' release as a compatibility baseline and identify our main build.
+  version =
+    if sourceVersion == "0.0.0"
+    then "${prev.codex.version}-unstable.${inputs.codex-src.shortRev}"
+    else sourceVersion;
+  stampVersion = builtins.replaceStrings ["version = \"${sourceVersion}\""] ["version = \"${version}\""];
+  cargoLockContents = stampVersion (builtins.readFile "${inputs.codex-src}/codex-rs/Cargo.lock");
+  cargoLock = final.writeText "codex-Cargo.lock" cargoLockContents;
+in {
   codex = prev.codex.overrideAttrs (prevAttrs: {
-    version = (builtins.fromTOML (builtins.readFile "${inputs.codex-src}/codex-rs/Cargo.toml")).workspace.package.version;
+    inherit version;
     src = inputs.codex-src;
+    buildCommit = inputs.codex-src.rev;
     sourceRoot = "source/codex-rs";
 
     cargoHash = null;
     cargoDeps = final.rustPlatform.importCargoLock {
-      lockFile = "${inputs.codex-src}/codex-rs/Cargo.lock";
+      lockFileContents = cargoLockContents;
       allowBuiltinFetchGit = true;
     };
+
+    postPatch =
+      (prevAttrs.postPatch or "")
+      + ''
+        substituteInPlace Cargo.toml \
+          --replace-fail 'version = "${sourceVersion}"' 'version = "${version}"'
+        cp ${cargoLock} Cargo.lock
+      '';
 
     buildInputs = (prevAttrs.buildInputs or []) ++ (with final; [aws-lc zstd sqlite oniguruma]);
 
