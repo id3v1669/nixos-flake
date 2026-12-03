@@ -6,7 +6,11 @@
     ./../builderconf.nix
     ./../../modules/gpu.nix
     ./../../modules/greeters/sddm.nix
-    ./../../modules/auto-update.nix
+    ./../../modules/fleet/builder.nix
+    ./../../modules/fleet/cache.nix
+    ./../../modules/fleet/publish.nix
+    ./../../modules/fleet/pull.nix
+    ./../../modules/fleet/remote-builds.nix
     ./../../modules/bluetooth.nix
     ./../../modules/fonts.nix
     ./../../modules/relay-client.nix

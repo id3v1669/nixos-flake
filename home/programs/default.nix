@@ -31,5 +31,6 @@
       ./discord
       ./telegram
       ./aplin
+      ./fleet
     ];
 }

@@ -22,6 +22,7 @@
     ./../../modules/game-isolate.nix
     ./../../modules/bluetooth.nix
     ./../../modules/greeters/sddm.nix
+    ./../../modules/fleet/remote-builds.nix
   ];
   services.gameIsolate = {
     enable = true;
