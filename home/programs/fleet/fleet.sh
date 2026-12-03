@@ -11,18 +11,19 @@ srv() { ssh -o ConnectTimeout=10 srvcon300 "$@"; }
 
 unroot_topton() { ssh topton rm -rf "$troots" || echo "fleet: could not remove $troots on the Topton (harmless)"; }
 
-upload_and_root() { # upload both systems, then root them on the Topton
+build_and_root() { # build both systems in the Topton's store, then root them there
   local i
   for i in 1 2 3; do
-    nix copy --no-check-sigs --to ssh-ng://topton "$topton" "$nuc"
+    nix build --eval-store auto --store ssh-ng://topton --no-link "$(sys toptonf12)" "$(sys nuc10ch)"
+    topton_rooted=1 # from here on, the exit trap removes $troots on the Topton
     ssh topton mkdir -p "$troots"
     if ssh topton nix-store --add-root "$troots/sys" --realise "$topton" > /dev/null \
     && ssh topton nix-store --add-root "$troots/sys-1" --realise "$nuc" > /dev/null; then
       return 0
     fi
-    echo "fleet: upload was garbage-collected before it was rooted; uploading again ($i/3)"
+    echo "fleet: build was garbage-collected before it was rooted; building again ($i/3)"
   done
-  echo "fleet: could not root the upload on the Topton"
+  echo "fleet: could not root the build on the Topton"
   return 1
 }
 
@@ -102,17 +103,14 @@ update() {
   troots=/home/user/.cache/fleet/roots/$(basename "$roots")
   # Topton roots are removed on any exit once created (a failed cleanup is ignored)
   trap 'rm -rf "$roots"; [ -z "${topton_rooted:-}" ] || unroot_topton' EXIT
-  echo "== building toptonf12 + nuc10ch (all or nothing)"
-  # out-links are named sys, sys-1 in installable order
-  nix build --out-link "$roots/sys" "$(sys toptonf12)" "$(sys nuc10ch)"
-  local topton nuc
-  topton=$(readlink "$roots/sys")
-  nuc=$(readlink "$roots/sys-1")
-  echo "== uploading to the Topton's cache"
-  topton_rooted=1
-  upload_and_root
-  # nix copy skips paths the Topton already has and never merges signatures:
-  # sign in the Topton's store (this user is a Nix trusted user there)
+  echo "== evaluating toptonf12 + nuc10ch"
+  local paths topton nuc
+  paths=$(nix eval --json "$repo#nixosConfigurations" \
+    --apply 'c: map (h: c.${h}.config.system.build.toplevel.outPath) ["toptonf12" "nuc10ch"]')
+  topton=$(jq -r '.[0]' <<< "$paths")
+  nuc=$(jq -r '.[1]' <<< "$paths")
+  echo "== building toptonf12 + nuc10ch on the Topton (all or nothing)"
+  build_and_root
   echo "== signing in the Topton's store with the laptop key"
   nix store sign --store ssh-ng://topton --key-file "$sign_key" --recursive "$topton" "$nuc"
   echo "== publishing (waits for a running weekly run)"

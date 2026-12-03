@@ -35,6 +35,9 @@ in {
   };
   nix.distributedBuilds = true;
   nix.settings.builders-use-substitutes = true;
+  nix.settings.extra-substituters = lib.mkIf (!topton) ["http://toptonf12:${toString keys.cachePort}"];
+  nix.settings.extra-trusted-public-keys = lib.mkIf (!topton) (lib.attrValues keys.publisherKeys);
+  nix.settings.connect-timeout = lib.mkIf (!topton) 3;
   nix.buildMachines = map (h:
     {
       hostName = h;
