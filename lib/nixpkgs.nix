@@ -29,6 +29,7 @@ with allSpecialArgs; {
     (import ./../overlays/gruvbox-plus-icons.nix)
     (import ./../overlays/hyprland)
     (import ./../overlays/wezterm)
+    (import ./../overlays/joplin-desktop.nix {inherit inputs;})
     (import ./../overlays/btop.nix {
       inherit cpuvar;
       inherit gpuvar;
