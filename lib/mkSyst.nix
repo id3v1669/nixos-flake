@@ -2,7 +2,7 @@
   mkSyst = {
     hostname,
     envir,
-    curversion ? "26.11",
+    curversion ? "27.05",
     desk ? "desktop",
     bootloader ? ({
       type = "systemd";

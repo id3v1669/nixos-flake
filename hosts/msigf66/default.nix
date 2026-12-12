@@ -69,17 +69,20 @@
       };
     };
   };
-  users.users.${uservars.name}.extraGroups = [
-    "gamemode"
-    "wheel"
-    "networkmanager"
-    "rustdesk"
-    "input"
-    "disk"
-    "i2c"
-    "veracrypt"
-    "usbmux"
-  ];
+  users.users.${uservars.name} = {
+    linger = true;
+    extraGroups = [
+      "gamemode"
+      "wheel"
+      "networkmanager"
+      "rustdesk"
+      "input"
+      "disk"
+      "i2c"
+      "veracrypt"
+      "usbmux"
+    ];
+  };
   services.ddccontrol.enable = true;
   systemd.services.surrealdb.serviceConfig.ProcSubset = lib.mkForce "all";
   systemd.services.surrealdb.environment.SURREAL_BUCKET_FOLDER_ALLOWLIST = "/var/lib/surrealdb/buckets";

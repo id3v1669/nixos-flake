@@ -127,7 +127,7 @@ in {
 
       claude-code
       claude-desktop
-      codex
+      antigravity-cli
     ];
   };
   nix =
