@@ -57,10 +57,9 @@ in {
       # IPv6 router advertisements can cause MITM attacks
       "net.ipv6.conf.all.accept_ra" = 0;
       "net.ipv6.conf.default.accept_ra" = 0;
-      # Disable TCP SACK due to many exploits and lack of use in my case
-      "net.ipv4.tcp_sack" = 0;
-      "net.ipv4.tcp_dsack" = 0;
-      "net.ipv4.tcp_fack" = 0;
+      # Keep TCP SACK/D-SACK enabled so BBR/RACK loss recovery works properly
+      "net.ipv4.tcp_sack" = 1;
+      "net.ipv4.tcp_dsack" = 1;
 
       ## TCP optimization
       # Reduce network latency by packing data in the sender’s initial TCP SYN.

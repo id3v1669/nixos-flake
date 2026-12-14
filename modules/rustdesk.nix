@@ -42,6 +42,7 @@
         approve-mode = 'password'
         direct-server = 'Y'
         direct-access-port = '21118'
+        allow-drm-capture = 'Y'
         EOF
         install -d -m 700 /root/.config/rustdesk
         install -m 600 "$conf" /root/.config/rustdesk/RustDesk2.toml
