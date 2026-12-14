@@ -15,6 +15,7 @@
     ./../../modules/vaultwarden.nix
     ./../../modules/postgresql-backup.nix
     ./../../modules/dufs.nix
+    ./../../modules/forgejo-relay.nix
     ./../../modules/minecraft.nix
     ./../../modules/virtualisation.nix
     ./relay.nix
