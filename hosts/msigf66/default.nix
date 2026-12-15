@@ -23,7 +23,22 @@
     ./../../modules/bluetooth.nix
     ./../../modules/greeters/sddm.nix
     ./../../modules/fleet/remote-builds.nix
+    ./../../modules/telegram-wg.nix
   ];
+  sops = {
+    defaultSopsFormat = "yaml";
+    age.sshKeyPaths = ["/home/${uservars.name}/.ssh/master"];
+    secrets = {
+      srvcon300_ip.sopsFile = ./../../secrets/user/ssh-hosts.enc.yaml;
+      wg_private.sopsFile = ./../../secrets/user/wg-msigf66.enc.yaml;
+    };
+  };
+  telegramWg = {
+    enable = true;
+    wgAddress = "10.100.0.5";
+    privateKeyFile = config.sops.secrets.wg_private.path;
+    serverIpFile = config.sops.secrets.srvcon300_ip.path;
+  };
   services.gameIsolate = {
     enable = true;
     gameCpus = "4-9";

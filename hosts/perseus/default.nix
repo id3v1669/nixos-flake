@@ -60,7 +60,7 @@ in {
     })
   ];
 
-  #system.replaceDependencies.replacements = lib.mkForce [ ];  # when don't have time to wait for build
+  system.replaceDependencies.replacements = lib.mkForce []; # skip slow aarch64 uutils rebuild
 
   sops = {
     defaultSopsFile = ./../../secrets/user/wifi.enc.yaml;
@@ -196,8 +196,13 @@ in {
           mkdir -p $g/configs/c.1/strings/0x409
           echo "NCM" > $g/configs/c.1/strings/0x409/configuration
           mkdir -p $g/functions/ncm.usb0
-          ln -sf $g/functions/ncm.usb0 $g/configs/c.1/ || true
-          echo a600000.usb > $g/UDC
+          if [ -z "$(cat $g/UDC 2>/dev/null || true)" ]; then
+            echo 500 > $g/configs/c.1/MaxPower
+            echo 02:70:65:72:73:01 > $g/functions/ncm.usb0/dev_addr
+            echo 02:70:65:72:73:02 > $g/functions/ncm.usb0/host_addr
+            ln -sf $g/functions/ncm.usb0 $g/configs/c.1/ || true
+            echo a600000.usb > $g/UDC
+          fi
           sleep 1
           ip link set usb0 up
           ip addr replace 172.16.42.1/24 dev usb0
@@ -232,13 +237,12 @@ in {
     ignoreShellProgramCheck = true;
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILRrL2yHDWPbnnpMTKGJ7Ww8LIHHCveyUg1EXq877hGf user@l14g3Hyprland"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILP+MaxeXU1z2iWSUTLRlXlSZydLbh+BG6zEp99TAyAS user@nuc10ch"
     ];
   };
 
   environment.systemPackages = with pkgs;
     [
-      hyprland
-      tmate
       file
       kmod
       usbutils

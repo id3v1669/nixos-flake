@@ -85,6 +85,32 @@ in {
     deviceTree = {
       enable = true;
       name = "qcom/sdm845-xiaomi-perseus.dtb";
+      filter = "sdm845-xiaomi-perseus.dtb";
+      overlays = [
+        {
+          # Cap PMI8998 FLOAT_VOLTAGE_CFG (qcom_smbx.c) at 4.050 V (~75% SoC on 4.40 V HV-LiPo)
+          # for 24/7 plugged-in CI longevity while keeping pmi8998_fg on the real 4.40 V battery node.
+          name = "perseus-charge-cap-75pct";
+          dtsText = ''
+            /dts-v1/;
+            /plugin/;
+            / {
+              compatible = "xiaomi,perseus", "qcom,sdm845";
+            };
+            &{/} {
+              battery_ci_limit: battery-ci-limit {
+                compatible = "simple-battery";
+                charge-full-design-microamp-hours = <3200000>;
+                voltage-min-design-microvolt = <3700000>;
+                voltage-max-design-microvolt = <4042500>;
+              };
+            };
+            &pmi8998_charger {
+              monitored-battery = <&battery_ci_limit>;
+            };
+          '';
+        }
+      ];
     };
   };
 }

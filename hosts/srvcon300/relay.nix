@@ -47,6 +47,11 @@ in {
         publicKey = "tdH3D40Hg2iFGiSDICH+Ns9gcmMfdqj2KVc6Ptu3LCw=";
         allowedIPs = ["10.100.0.4/32"];
       }
+      {
+        name = "msigf66";
+        publicKey = "Uil2L5vB+Gy7GKd2dXizDWGO0V8zssiRGd4BWkiqQGQ=";
+        allowedIPs = ["10.100.0.5/32"];
+      }
     ];
   };
 

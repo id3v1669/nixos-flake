@@ -25,6 +25,7 @@ with allSpecialArgs; {
     (import ./../overlays/graphify.nix {inherit inputs system;})
     (import ./../overlays/steam.nix)
     (import ./../overlays/equibop.nix {inherit gpuvar;})
+    #(import ./../overlays/android-tools.nix)
     (import ./../overlays/nvidia-vaapi-driver.nix)
     (import ./../overlays/gruvbox-plus-icons.nix)
     (import ./../overlays/hyprland)
