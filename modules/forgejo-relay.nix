@@ -3,7 +3,7 @@
     enableACME = true;
     forceSSL = true;
     locations."/" = {
-      proxyPass = "http://10.100.0.4:3000";
+      proxyPass = "http://10.100.0.3:3000";
       proxyWebsockets = true;
       extraConfig = ''
         client_max_body_size 0;

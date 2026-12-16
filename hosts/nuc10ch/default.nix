@@ -12,7 +12,7 @@
     ./../../modules/greeters/sddm.nix
     ./../../modules/fleet/builder.nix
     ./../../modules/fleet/pull.nix
-    ./../../modules/forgejo.nix
+    ./../../modules/forgejo-runner.nix
     ./../../modules/bluetooth.nix
     ./../../modules/fonts.nix
     ./../../modules/relay-client.nix

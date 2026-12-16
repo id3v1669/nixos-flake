@@ -11,6 +11,7 @@
     ./../../modules/fleet/publish.nix
     ./../../modules/fleet/pull.nix
     ./../../modules/fleet/remote-builds.nix
+    ./../../modules/forgejo.nix
     ./../../modules/bluetooth.nix
     ./../../modules/fonts.nix
     ./../../modules/relay-client.nix
