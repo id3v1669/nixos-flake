@@ -253,6 +253,7 @@ in {
       iw
       mesa-demos
       vulkan-tools
+      weston # compositor for the Wayland CI tests on this bench
     ]
     ++ [usbHost usbGadget pkgs.ttykeyboardrs];
 }

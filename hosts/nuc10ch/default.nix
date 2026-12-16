@@ -11,6 +11,10 @@
     ./../../modules/gpu.nix
     ./../../modules/greeters/sddm.nix
     ./../../modules/fleet/builder.nix
+    ./../../modules/fleet/builder-sign.nix
+    # Enable after the forgejo-backup disk scan is done (about 2026-12-18): a false
+    # watchdog trip would reboot the box and restart the two-day scan.
+    # ./../../modules/fleet/watchdog.nix
     ./../../modules/fleet/pull.nix
     ./../../modules/forgejo-runner.nix
     ./../../modules/bluetooth.nix

@@ -1,4 +1,6 @@
 {
+  config,
+  lib,
   pkgs,
   uservars,
   ...
@@ -17,6 +19,14 @@ in {
   services.harmonia.cache = {
     enable = true;
     settings.bind = "127.0.0.1:5000";
+    # adds to the signatures already on a path, so fleet signatures survive
+    signKeyPaths = lib.mkIf (keys.ciCacheKey != null) [config.sops.secrets.ci-cache-key.path];
+  };
+  sops.secrets = lib.mkIf (keys.ciCacheKey != null) {
+    ci-cache-key = {
+      sopsFile = ./../../secrets/toptonf12/fleet.enc.yaml;
+      key = "ci_cache_key";
+    };
   };
 
   services.nginx = {

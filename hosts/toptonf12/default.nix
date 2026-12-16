@@ -8,6 +8,8 @@
     ./../../modules/greeters/sddm.nix
     ./../../modules/fleet/builder.nix
     ./../../modules/fleet/cache.nix
+    ./../../modules/fleet/ci-push.nix
+    ./../../modules/fleet/hub-caps.nix
     ./../../modules/fleet/publish.nix
     ./../../modules/fleet/pull.nix
     ./../../modules/fleet/remote-builds.nix
