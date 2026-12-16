@@ -2,28 +2,50 @@
   config,
   lib,
   desk,
+  hostname,
   ...
 }: let
   builder = desk == "builder";
+  portBlock = ''
+    Host srvcon300 srvcon300-relay
+      Port ${config.sops.placeholder.srvcon300_port}
+  '';
 in {
-  sops = lib.mkIf (!builder) {
-    secrets = {
-      srvcon300_ip = {};
-      k3vpn_ip = {};
-    };
+  sops = lib.mkMerge [
+    (lib.mkIf builder {
+      secrets.srvcon300_port.sopsFile = ./../../../secrets + "/${hostname}/net.enc.yaml";
+      templates."ssh-hosts".content = portBlock;
+    })
+    (lib.mkIf (!builder) {
+      secrets = {
+        srvcon300_ip = {};
+        srvcon300_port = {};
+        k3vpn_ip = {};
+      };
 
-    templates."ssh-hosts".content = ''
-      Host srvcon300
-        HostName ${config.sops.placeholder.srvcon300_ip}
+      templates."ssh-hosts".content =
+        portBlock
+        + ''
 
-      Host k3vpn
-        HostName ${config.sops.placeholder.k3vpn_ip}
-    '';
-  };
+          Host srvcon300
+            HostName ${config.sops.placeholder.srvcon300_ip}
+
+          # passphrase-less relay hop for mini-connect (restricted key on the server)
+          Host srvcon300-relay
+            HostName ${config.sops.placeholder.srvcon300_ip}
+            User srvcon300user
+            IdentityFile ~/.ssh/minipc
+            IdentitiesOnly yes
+
+          Host k3vpn
+            HostName ${config.sops.placeholder.k3vpn_ip}
+        '';
+    })
+  ];
 
   programs.ssh = {
     enable = true;
-    includes = lib.mkIf (!builder) [config.sops.templates."ssh-hosts".path];
+    includes = [config.sops.templates."ssh-hosts".path];
     enableDefaultConfig = false;
     settings = lib.mkMerge [
       {
@@ -43,7 +65,6 @@ in {
       (lib.mkIf (!builder) {
         srvcon300 = {
           User = "srvcon300user";
-          Port = 26713;
           IdentityFile = "~/.ssh/master";
           IdentitiesOnly = true;
         };
@@ -78,8 +99,13 @@ in {
         srvcon300 = {
           HostName = "10.100.0.1";
           User = "srvcon300user";
-          Port = 26713;
           IdentityFile = "~/.ssh/nuc-github";
+        };
+        srvcon300-relay = {
+          HostName = "10.100.0.1";
+          User = "srvcon300user";
+          IdentityFile = "~/.ssh/minipc";
+          IdentitiesOnly = true;
         };
         "github.com" = {
           HostName = "ssh.github.com";

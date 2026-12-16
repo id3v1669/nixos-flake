@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  uservars,
   ...
 }: let
   relaySops = ./../../secrets/system/srvcon300-relay.enc.yaml;
@@ -10,6 +11,19 @@
     toptonf12 = "10.100.0.3";
     nuc10ch = "10.100.0.4";
   };
+  minipcKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINCup+ZySdJ4h+tupuERhuK148BHcrbPGm3zL5GWuKCs git@id3v1669.com";
+  lanregRead = pkgs.writeShellScript "lanreg-read" ''
+    case "''${SSH_ORIGINAL_COMMAND:-}" in
+    ${lib.concatMapStringsSep "|" (n: "\"cat /var/lib/lanreg/${n}\"") (lib.attrNames peers)})
+      exec ${pkgs.coreutils}/bin/cat "''${SSH_ORIGINAL_COMMAND#cat }" ;;
+    *) echo "lanreg-read: command not allowed" >&2; exit 1 ;;
+    esac
+  '';
+  minipcOpts = lib.concatStringsSep "," (
+    ["restrict" "port-forwarding"]
+    ++ map (ip: ''permitopen="${ip}:22"'') (lib.attrValues peers)
+    ++ [''permitlisten="localhost:1"'' ''command="${lanregRead}"'']
+  );
   rustdeskKeys = pkgs.writeShellScript "rustdesk-install-keys" ''
     install -m 600 -o rustdesk -g rustdesk ${config.sops.secrets.hbbs_private.path} /var/lib/rustdesk/id_ed25519
     install -m 644 -o rustdesk -g rustdesk ${config.sops.secrets.hbbs_public.path} /var/lib/rustdesk/id_ed25519.pub
@@ -54,6 +68,8 @@ in {
       }
     ];
   };
+
+  users.users.${uservars.name}.openssh.authorizedKeys.keys = ["${minipcOpts} ${minipcKey}"];
 
   users.users.lanreg = {
     isSystemUser = true;

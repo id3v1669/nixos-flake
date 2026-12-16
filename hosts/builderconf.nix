@@ -50,6 +50,7 @@
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILRrL2yHDWPbnnpMTKGJ7Ww8LIHHCveyUg1EXq877hGf user@l14g3Hyprland"
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFHYz/AMGXYbzDhRkiUG/vmXAY5i5su3qKaP87yFATtn git@id3v1669.com"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINCup+ZySdJ4h+tupuERhuK148BHcrbPGm3zL5GWuKCs git@id3v1669.com"
     ];
   };
 
