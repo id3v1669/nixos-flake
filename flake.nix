@@ -114,6 +114,10 @@
       url = "github:id3v1669/aplin";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    rscode = {
+      url = "github:rokartur/rscode";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     mango = {
       url = "github:mangowm/mango";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -12,7 +12,7 @@
     ]
     ++ lib.lists.optionals (desk == "desktop" || desk == "laptop" || desk == "builder") [
       ./claude-code
-      ./vscodium
+      ./rscode
       ./firefox
       ./other
       ./kitty

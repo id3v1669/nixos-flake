@@ -820,11 +820,32 @@
         "ox": "ox",
         "pyproject-build-systems": "pyproject-build-systems",
         "pyproject-nix": "pyproject-nix",
+        "rscode": "rscode",
         "sops-nix": "sops-nix",
         "spicetify-nix": "spicetify-nix",
         "swhkdp": "swhkdp",
         "uv2nix": "uv2nix",
         "wayshot": "wayshot"
+      }
+    },
+    "rscode": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797519720,
+        "narHash": "sha256-L843HNZWezAIyOL6wbYxzCNVXYiBM7hdr32o1N5RQy8=",
+        "owner": "rokartur",
+        "repo": "rscode",
+        "rev": "8fd4fcb7a31463d36fca04d21cdc8c93493d6eab",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rokartur",
+        "repo": "rscode",
+        "type": "github"
       }
     },
     "rust-overlay": {
