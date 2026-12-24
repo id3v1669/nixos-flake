@@ -8,8 +8,9 @@
       --set __VK_LAYER_NV_optimus NVIDIA_only \
       --set LIBVA_DRIVER_NAME nvidia \
       --set NVD_BACKEND direct \
+      --set NVD_ENABLE_NVENC 1 \
     '';
-    version = "3.3.4";
+    version = "3.3.8";
 
     node-modules = pkgs.stdenvNoCC.mkDerivation {
       pname = "equibop-modules";
@@ -18,7 +19,7 @@
         owner = "Equicord";
         repo = "Equibop";
         tag = "v${version}";
-        hash = "sha256-wsaVqBYETYFTsG78UInY5Z6VvUr8RLWMC8/eW8lTldY=";
+        hash = "sha256-Hq0masJZ96bm1LMMw/AfdxfEUa1g1DILBUeVQ3Wx/As=";
       };
 
       impureEnvVars =
@@ -60,7 +61,7 @@
         runHook postInstall
       '';
 
-      outputHash = "sha256-Gtsy22jI9y6a8NB/bRR4j1z1PwFlfJPzIPznr7fLb8M=";
+      outputHash = "sha256-M6q5NJQHkwcWcHzRR/aCZzC1C2UaRw4NiWtAeLVQ/r0=";
       outputHashAlgo = "sha256";
       outputHashMode = "recursive";
     };
@@ -72,7 +73,7 @@
         owner = "Equicord";
         repo = "Equibop";
         tag = "v${version}";
-        hash = "sha256-wsaVqBYETYFTsG78UInY5Z6VvUr8RLWMC8/eW8lTldY=";
+        hash = "sha256-Hq0masJZ96bm1LMMw/AfdxfEUa1g1DILBUeVQ3Wx/As=";
       };
 
       postPatch = ''

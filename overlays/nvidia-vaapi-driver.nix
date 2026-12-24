@@ -3,12 +3,12 @@ final: pkgs: {
     if pkgs.stdenv.hostPlatform.isx86_64
     then
       pkgs.nvidia-vaapi-driver.overrideAttrs (old: {
-        version = "0.0.18-nvenc-67fcc44";
+        version = "0.0.19-nvenc-96bc140";
         src = pkgs.fetchFromGitHub {
           owner = "ntoskrnl7";
           repo = "nvidia-vaapi-driver";
-          rev = "67fcc44a0547aee9c753cc60abbbd8638f1101f2";
-          hash = "sha256-suahCtsepUCQdZkuEgPuYW6tS3SU8+s59DBPxp3kyuk=";
+          rev = "96bc140d3ef71c158ecf563554903fe53f438e0a";
+          hash = "sha256-aCQbHppB5Ld/j/TCShJocQs3hJhdpP2I1nzSKJRr6sM=";
         };
         # the encode branch needs ffnvcodec >= 13.0.19 (nixpkgs builds this package against 11.x)
         buildInputs =
