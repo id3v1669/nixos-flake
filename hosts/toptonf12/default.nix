@@ -1,4 +1,4 @@
-{...}: {
+{lib, ...}: {
   imports = [
     ./hardware-configuration.nix
     ./../configuration.nix
@@ -28,6 +28,19 @@
 
   relayClient.wgAddress = "10.100.0.3";
   services.xserver.videoDrivers = ["modesetting"];
+
+  services.power-profiles-daemon.enable = false;
+  boot.kernel.sysfs.devices.system.cpu.cpufreq = let
+    cores = first: last: maxFreq:
+      lib.genAttrs (map (i: "policy${toString i}") (lib.range first last)) (_: {
+        scaling_max_freq = maxFreq;
+        energy_performance_preference = "performance";
+      });
+    pCores = cores 0 5 3600000;
+    eCores = cores 6 13 2900000;
+    lpCores = cores 14 15 1900000;
+  in
+    pCores // eCores // lpCores;
 
   hardware.display = {
     edid.modelines."virt1080prb" = "138.50 1920 1968 2000 2080 1080 1083 1088 1111 +hsync -vsync";
