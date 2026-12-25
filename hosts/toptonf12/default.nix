@@ -22,6 +22,7 @@
     ./../../modules/sound.nix
     ./../../modules/sudo.nix
     ./../../modules/swhkdp.nix
+    ./../../modules/topton-fan
     ./../../modules/virtualisation.nix
   ];
 
